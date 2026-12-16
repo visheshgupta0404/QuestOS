@@ -34,7 +34,7 @@ Open Activity & receipts. Undo the inbox quest. Show XP reversal. For File Fores
 
 Next.js and TypeScript coordinate the UI and server routes. Google OAuth connects Gmail. Supabase stores account-scoped plans and receipts. Gemini writes optional quest flavor from anonymous counts. Phaser animates the trail; Framer Motion animates the interface. Browser File API, SHA-256 and JSZip organize files entirely on device. Vercel hosts the Next.js app.
 
-## Honest answers for judges
+## Honest answers to common questions
 
 - AI does not decide what to delete or execute. It creates narrative; deterministic code owns action validation.
 - File duplicates mean byte-identical SHA-256 hashes, not semantic similarity. File categories use extensions, not content classification.

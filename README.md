@@ -10,7 +10,7 @@
 
 ![QuestOS landing page](docs/screenshots/landing-desktop.png)
 
-Built solo for the PromptWars × OUTLIER ’26 hackathon.
+Built solo by Vishesh Gupta.
 
 ## What it does
 
@@ -67,7 +67,7 @@ CI runs lint, type checks, unit tests, browser tests and a production build on e
 - [Demo walkthrough](docs/DEMO.md)
 - [Verification record](docs/VERIFICATION.md)
 - [Technical audit](docs/TECHNICAL-AUDIT.md)
-- [Hackathon submission kit](docs/SUBMISSION-KIT.md) and [pitch deck](submission/QuestOS-Pitch.pptx)
+- [Pitch kit](docs/SUBMISSION-KIT.md) and [pitch deck](submission/QuestOS-Pitch.pptx)
 
 ## Current limits
 

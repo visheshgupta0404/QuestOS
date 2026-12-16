@@ -64,7 +64,7 @@ This is a narrow positioning comparison, not a claim that competitors have no in
 
 Start with students and knowledge workers who already experience email/file clutter. Validate a second completed quest within seven days, actual verified items per session, undo rate, and willingness to pay. Free entry: demo and browser-local files. Test **₹199/month**, explicitly an unvalidated hypothesis, for connected realms and saved workflows after production readiness. Team plans are future research, not an existing product. Keep file processing local to reduce infrastructure costs; measure model and database costs before promising margins. No revenue, customer or conversion claims are made.
 
-## Fifteen judge questions
+## Fifteen common questions
 
 1. **Does it do real work?** Yes. One authorized live Gmail archive and restoration were verified; the ZIP flow creates real files.
 2. **Is the public inbox live?** The public sample inbox is simulated and labeled. The local configured account demonstrated real operations.
