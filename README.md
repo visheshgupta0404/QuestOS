@@ -1,118 +1,74 @@
 # QuestOS
 
-**Play the Game. Clear the Chaos.** A Next.js application for the PromptWars × OUTLIER ’26 hackathon.
+**Play the game. Clear the chaos.** QuestOS turns inbox and file clutter into 60-second quests. You make quick choices in a game, review the exact plan, approve it, and QuestOS does the work, with verified results and one-click undo.
 
-## Submission overview
+[![CI](https://github.com/visheshgupta0404/QuestOS/actions/workflows/ci.yml/badge.svg)](https://github.com/visheshgupta0404/QuestOS/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 
-### Chosen vertical
-**Productivity & Workflow Automation — Smart Gamified Email & File Management Assistant.**
-QuestOS transforms mundane digital chores (overwhelmed inboxes and scattered local files) into bite-sized, 60-second micro-quests with progressive XP rewards, deterministic safety boundaries, and reversible operations.
+**[▶ Try the live demo](https://questos-eight-chi.vercel.app)**: no sign-up needed. It uses sample inbox data, and File Forest works on your real files, locally in your browser.
 
-### Approach and logic
-1. **Approval Before Mutation:** AI and heuristics only propose actions. No destructive mutations occur without explicit human approval.
-2. **Context-Aware Recommendations:** Scans identify clutter (e.g. promotional mail >30 days old; duplicate files by SHA-256 hash). Protected items (starred, important, system files) are automatically preserved.
-3. **Deterministic Core + AI Flavor:** The quest logic and batch approval run deterministically. Google Gemini is used strictly for narrative quest briefings using anonymous item counts without exposing user data.
-4. **Idempotency & Reversibility:** State changes are logged in durable receipts with read-after-write verification. Single-click undo restores original Gmail states.
+![QuestOS landing page](docs/screenshots/landing-desktop.png)
 
-### How the solution works
-- **Inbox Kingdom:** Scans old promotional emails into candidate batches. Users play a 60-second sprint to decide `archive` (remove INBOX), `label` (tag `QuestOS/Cleared`), or `keep`. A pre-execution review shows the exact plan. Upon approval, actions are executed against the Gmail API with read-after-write verification, yielding an auditable receipt with undo capability.
-- **File Forest:** Operates 100% locally in the browser. Hashes files using SHA-256 to isolate exact duplicates, sorts files by extension into organized directories, and packages an auditable ZIP containing `questos-manifest.json`. Originals remain untouched on disk.
-- **Dashboard & Progression:** Gamification engine tracks verified XP, user levels, and badges across completed quests.
+Built solo for the PromptWars × OUTLIER ’26 hackathon.
 
-### Assumptions made
-- **Safety First:** Permanent message deletion and trashing are intentionally excluded. Only archiving (removing the INBOX label) and applying descriptive labels are permitted.
-- **Privacy Boundary:** Personal data (email bodies, sender names, file contents) never leave the local environment or authorized Google APIs. Gemini AI only receives module type and count.
-- **Zero-Config Demo Mode:** Complete end-to-end functionality (gameplay, simulated execution, browser ZIP creation, local storage) is available immediately without requiring external API credentials. Live mode requires OAuth and database configuration.
+## What it does
 
-## Live demo and submission
+| Realm | What happens |
+|-------|--------------|
+| **Inbox Kingdom** | Finds old promotional emails in Gmail. You sort them in a 60-second sprint (archive, label or keep), review the plan, approve it, and QuestOS applies it through the Gmail API. Every action is verified and can be undone. |
+| **File Forest** | Pick a folder of files. QuestOS finds exact duplicates (SHA-256), sorts files by type and gives you an organised ZIP with a manifest. Everything runs in your browser and your original files never change. |
+| **Dashboard** | XP, levels and achievements, earned only from verified results. |
 
-**Public demo:** https://questos-eight-chi.vercel.app
+![QuestOS dashboard](docs/screenshots/dashboard-desktop.png)
 
-Public Gmail quests use labeled sample data. File Forest creates real ZIPs locally in the browser. The live Gmail integration was separately verified on the configured local workspace, including archive and undo of one authorized message. Hosted live Gmail remains disabled pending dedicated persistent storage and production OAuth settings.
+## Engineering highlights
 
-- [Pitch deck](submission/QuestOS-Pitch.pptx)
-- [90-second pitch, demo scripts, architecture, business hypothesis and 15 judge answers](docs/SUBMISSION-KIT.md)
-- [Final acceptance and security report](docs/RELEASE-READINESS.md)
+- **Human approval before any change.** AI and heuristics only *suggest*. Nothing touches Gmail until you approve the exact plan. Deleting or trashing mail is not possible by design.
+- **Verified, reversible actions.** Each Gmail change is re-read to confirm it happened, recorded in a durable receipt, and can be undone. Undo restores only what QuestOS changed.
+- **Safe under failure and retries.** Atomic plan claiming and unique receipts prevent duplicate execution. Interrupted runs can be recovered.
+- **Privacy by design.** The AI (Google Gemini) only receives anonymous counts, never email content, senders or file names. File processing never leaves the browser.
+- **Secure auth.** Google OAuth with PKCE. Tokens live in an encrypted HttpOnly session cookie, never in the browser's storage or the database. Every database query is scoped to the signed-in user.
+- **Game feel.** Phaser 3 game board, Framer Motion animations, keyboard controls, responsive on mobile.
 
-![QuestOS landing](docs/screenshots/landing-desktop.png)
+## Tech stack
 
-## Run
+**Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Phaser 3, Framer Motion
+**Backend:** Next.js API routes, Gmail API, Google OAuth (PKCE), iron-session, Zod
+**Data:** Supabase Postgres with row-level security, or local SQLite
+**AI:** Google Gemini (optional, for quest stories only)
+**Quality:** 34 unit tests, Playwright end-to-end tests, ESLint, CI on every push, deployed on Vercel
 
-Requires Node.js 24 and npm.
+## Run it locally
 
-```powershell
+Requires Node.js 24.
+
+```bash
 npm ci
-npm run setup
+npm run setup   # creates .env.local with a random session secret
 npm run dev
 ```
 
-Open http://localhost:3000. Demo mode and browser-local file organization work without external credentials. `npm run setup` creates `.env.local` with a random session secret only if the file does not exist.
+Open http://localhost:3000. Demo mode and File Forest work with no API keys. To connect real Gmail, follow [docs/SETUP.md](docs/SETUP.md).
 
-## Deadline demo storage
+## Tests
 
-QuestOS now defaults to isolated local SQLite (`QUESTOS_STORAGE=local`). It creates `.questos/questos.sqlite` automatically and never connects to your existing Supabase projects. Plans, receipts, undo state, and AI budgets survive server restarts. The database directory is ignored by Git. Google and Gemini secrets remain in ignored `.env.local`.
-
-This mode needs a persistent local disk and Node 24. It deliberately refuses local storage on Vercel; use a dedicated Supabase database for hosted live Gmail. Vercel can still serve demo mode and browser-local File Forest without live credentials. To return to Supabase, set `QUESTOS_STORAGE=supabase`, configure its URL/service key, and apply the migrations. Local mode does not require Supabase credentials or migrations.
-
-## What works
-
-- **Inbox Kingdom:** old promotional message scan, 60-second choice sprint, editable approval plan, Gmail archive/label execution, independent read-after-write verification, durable receipts, retry-safe plan claiming, and verified undo. Starred/important messages are excluded. No message sending, trashing, or deletion.
-- **File Forest:** user-selected files, SHA-256 exact duplicate detection, file-extension categorization, collision-safe filenames, a brief sorting game, full review, organized ZIP, SHA-256 manifest, and byte/hash verification of archive entries. Files are processed locally and originals never change. Limit: 250 files/100 MB.
-- **Dashboard and rewards:** XP from verified results, levels, achievements, activity history, and separate demo/live progress. Demo and local file receipts persist in this browser; Gmail receipts persist in Supabase.
-- **Quest engine:** deterministic stories always work; optional Gemini flavor text uses anonymous module/count data only. Model output has no authority to select or execute actions. Ten live generations per account per hour through an atomic SQL budget.
-- **Visual game:** Phaser 3 trail progress with animated quest markers, Framer Motion cards, keyboard choices, responsive light interface. Time running out never triggers a real action.
-
-## Google OAuth setup — do this before live use
-
-1. Verify you can open project **questos-513307** at https://console.cloud.google.com/apis/credentials?project=questos-513307.
-2. Rotate the previously exposed OAuth web-client secret. Use Add secret/create replacement if available, migrate the value, then disable/delete the compromised secret. If only Reset secret is available, use it. Never put secrets in chat or Git.
-3. Keep Gmail API enabled. Set the authorized redirect URI to exactly `http://localhost:3000/api/auth/callback/google`.
-4. Configure OAuth consent with `openid`, `email`, and `https://www.googleapis.com/auth/gmail.modify`. In testing, add `visheshg990@gmail.com` as a test user. Testing refresh tokens for Gmail scopes may expire after seven days; reconnect when needed.
-5. Fill `.env.local` using the template. Set `GOOGLE_PROJECT_VERIFIED=true` and `GOOGLE_SECRET_ROTATED=true` only after doing those steps. These flags are operator attestations, not automated Google IAM checks.
-6. Create/open your Supabase project and set `SUPABASE_URL` and its server-only `SUPABASE_SERVICE_ROLE_KEY` locally. Run all three SQL files in `supabase/migrations/` in order using the Supabase SQL Editor.
-7. Restart the dev server, open Integrations, and select Connect Gmail. Grant permission. Switching to Live workspace alone does not connect Google.
-8. Scan, inspect the candidate batch, play, review the exact actions, approve a small test batch, compare with Gmail, and test Undo. Live OAuth and mutation verification require your credentials and interactive consent; automated local tests do not prove live access.
-
-## Gemini (optional)
-
-Set `GEMINI_API_KEY` and an available `GEMINI_MODEL` from your Google AI Studio project. Use the current model catalog rather than a hardcoded assumed model. Gemini is used only for authenticated live quests. Demo stories are deterministic and labeled accordingly. If generation fails or the budget is exhausted, built-in stories take over. No email headers, email bodies, file names, or file contents reach the model.
-
-## Security and data model
-
-- Google OAuth authorization-code flow uses state, a 10-minute flow expiry, and S256 PKCE. Google verifies the account profile and requested scope after exchanging the code. The app requests offline access.
-- Tokens live in an authenticated encrypted iron-session HttpOnly/SameSite=Lax cookie, Secure in production. They are never exposed in API responses, localStorage, or Supabase. Session lifetime is seven days. Disconnect attempts Google revocation, clears the session, and reports if manual revocation is needed.
-- Every mutation requires an exact `Origin` match to `APP_URL`. In production `APP_URL` must use HTTPS. Use the configured origin when browsing locally; `127.0.0.1` and `localhost` are distinct origins.
-- Supabase tables have RLS enabled and no anon/authenticated grants. The server alone uses the service role; EVERY query is scoped to the sealed session's immutable Google subject. This MVP uses Google OAuth identity, not Supabase Auth.
-- Plans expire after 15 minutes. An atomic claim plus a unique receipt prevents concurrent duplicate execution. Fresh labels are checked against scanned labels before execution. All target label deltas are persisted before Gmail changes, enabling recovery if a request fails after Gmail commits.
-- Execution is per-message and may partially complete. Partial receipts receive no XP. Undo reconciles all recorded targets, removing only labels this quest added and restoring only inbox labels it removed. It preserves unrelated labels. Undo is intentionally blocked for messages moved to Trash/Spam until the user resolves them. An interrupted execution/undo can be recovered after two minutes.
-- **Tradeoff:** Undo restores the original targeted label state even if you later intentionally changed that same label in Gmail. Review the receipt first. The QuestOS/Cleared label definition may remain after undo; its message associations are reversed.
-- Google label creation can succeed even if a subsequent action fails. The label itself is harmless and retained.
-- Plans contain email headers for review. Receipts contain message IDs and label deltas. Apply a documented retention policy before public use; suggested 24 hours for expired unclaimed plans and 30 days for receipts/plans. No scheduled purge is provisioned by this repository.
-- Local file XP is device-local, for personal motivation. Rewards are not a tamper-proof competitive leaderboard. Demo/local progress does not sync between devices. ZIP receipt means generated, verified and offered for download, not proof of the user saving the file.
-- Live scanning is limited to 12 messages per quest, one scan per account per minute (best effort). Add infrastructure-level rate limits, operational monitoring, retention jobs, privacy-policy review, and Google restricted-scope verification as appropriate before a public launch.
-
-## Verify
-
-```powershell
-npm test
+```bash
+npm test             # unit tests
 npm run typecheck
-npx playwright install chromium
-npm run test:e2e
-npm run build
+npm run test:e2e     # Playwright browser tests
 ```
 
-Unit tests verify exact duplicate detection, archive contents and hashes, unsafe names, collisions, limits, and preservation of originals. Browser tests verify the demo approval boundary, persisted rewards, undo, actual file upload/download, ZIP contents, mobile layout and sorting gameplay, configuration screens, and API rejection of unauthorized/cross-origin requests. External Gmail/Supabase/Gemini paths require live credential testing separately.
+CI runs lint, type checks, unit tests, browser tests and a production build on every push.
 
-## GitHub and Vercel
+## More detail
 
-The repository includes a CI workflow and a Vercel-ready Next.js configuration. To publish, create/select a GitHub repository you own, push this checkout, and import it into Vercel. Configure all secret variables in Vercel's project settings as server-only sensitive values. Set production `APP_URL` to the exact HTTPS origin and add `${APP_URL}/api/auth/callback/google` to the Google web client. Use separate preview credentials/databases or keep live mode disabled in previews. Never copy `.env.local`, cookies, or service keys into an issue, commit, or build artifact. Deployment still requires your selected GitHub/Vercel account and verified target.
+- [Setup, security model and deployment](docs/SETUP.md)
+- [Demo walkthrough](docs/DEMO.md)
+- [Verification record](docs/VERIFICATION.md)
+- [Technical audit](docs/TECHNICAL-AUDIT.md)
+- [Hackathon submission kit](docs/SUBMISSION-KIT.md) and [pitch deck](submission/QuestOS-Pitch.pptx)
 
-See `docs/DEMO.md` for the presentation walkthrough and pitch, and `docs/VERIFICATION.md` for the execution record.
+## Current limits
 
-## Official references
-
-- https://developers.google.com/identity/protocols/oauth2/web-server
-- https://developers.google.com/gmail/api/reference/rest/v1/users.messages/modify
-- https://nextjs.org/docs/app/api-reference/functions/cookies
-- https://supabase.com/docs/guides/database/postgres/row-level-security
-- https://ai.google.dev/gemini-api/docs/structured-output
+The hosted demo uses sample inbox data. Live Gmail works locally with your own Google credentials; hosting it publicly needs Google's restricted-scope verification.
