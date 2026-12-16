@@ -8,9 +8,9 @@ test('demo inbox requires approval, awards XP, survives refresh and supports und
   await expect(page.getByRole('heading',{name:'Approve your quest scope'})).toBeVisible();
   await page.getByRole('button',{name:'Approve quest & play'}).click();
   await expect(page.getByRole('heading',{name:'Your weekly design inspiration'})).toBeVisible();
-  await page.getByRole('button',{name:'Archive Clear from inbox 1'}).click();
-  await page.getByRole('button',{name:'Label Add QuestOS/Cleared 2'}).click();
-  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Keep Leave it as it is 3'}).click();
+  await page.getByRole('button',{name:'Archive this message — remove from inbox (keyboard shortcut: 1)'}).click();
+  await page.getByRole('button',{name:'Label this message as QuestOS/Cleared (keyboard shortcut: 2)'}).click();
+  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Keep this message unchanged (keyboard shortcut: 3)'}).click();
   await expect(page.getByRole('heading',{name:'Review your cleanup plan'})).toBeVisible();
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('questos.v1.receipts')||'[]').length)).toBe(0);
   await page.getByRole('button',{name:'Approve demo cleanup'}).click();
